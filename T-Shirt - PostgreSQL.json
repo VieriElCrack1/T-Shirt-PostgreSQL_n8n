@@ -1,0 +1,852 @@
+{
+  "name": "T-Shirt - PostgreSQL",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -96
+      ],
+      "id": "f88b2845-e2af-48a0-86cb-841ab1c5d990",
+      "name": "When clicking ‘Execute workflow’",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c8c996a4-60f5-4d0f-b106-c16313b60909",
+              "leftValue": "={{ $json['Dirección de correo electrónico'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "a31156c9-89a6-4d86-93e5-9e11adb44da9",
+              "leftValue": "={{ $json['Fecha de verificación'] }}",
+              "rightValue": false,
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -208,
+        272
+      ],
+      "id": "f416ddd3-c921-42e9-8cd6-92b41e94ed5e",
+      "name": "Filtrar registros sin correo electronico"
+    },
+    {
+      "parameters": {
+        "content": "## Google Sheet\nLeer y filtrar solicitudes",
+        "height": 288,
+        "width": 208,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -256,
+        176
+      ],
+      "typeVersion": 1,
+      "id": "1d63a5a1-3597-4dad-a530-fd1bd02dc7e1",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "jsCode": "/*const filteredItems = [];\n\nfor (const item of $input.all()) {\n  if (item.json['Dirección de correo electrónico']) {\n    filteredItems.push(item);\n  }\n}\n\nreturn filteredItems;*/\n\nreturn $input.all().filter( item => !!item.json['Dirección de correo electrónico']);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -96
+      ],
+      "id": "c065f5ee-c9aa-4500-84e7-4f25c1ba4609",
+      "name": "Filtrar registros"
+    },
+    {
+      "parameters": {
+        "sendTo": "santosvieri9@gmail.com",
+        "subject": "Actualización de camisetas",
+        "message": "=<!DOCTYPE html>\n<html lang=\"es\">\n<body style=\"font-family: Arial, sans-serif;\">\n\n  <p>El proceso de actualización de camisetas ha finalizado correctamente.</p>\n\n  <table border=\"1\" cellpadding=\"5\" cellspacing=\"0\" style=\"border-collapse: collapse;\">\n    <tr>\n      <th>Mensaje</th>\n      <th>Valor</th>\n    </tr>\n    <tr>\n      <td>Hola vieri el proceso ha terminado</td>\n      <td>Verifique el inventario</td>\n    </tr>\n    <tr>\n      <td>Fecha</td>\n      <td>{{ $now.format('dd/ MM/yyyy') }}</td>\n    </tr>\n  </table>\n\n  <p>\n    Saludos\n  </p>\n\n<h1>Personas</h1>\n{{ $json['Dirección de correo electrónico'] }}\n\n</body>\n</html>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        -112
+      ],
+      "id": "651e8603-0a34-41e8-83e0-3bdc995ec05c",
+      "name": "Send a message",
+      "webhookId": "9f79b86c-6284-4e43-9490-d56bde66eadf",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "PTJ3O0sNZUdQhbqC",
+          "name": "Gmail - santosvieri9@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1aVAzyc1Uyk-sD5n-6bMiegIBkWTluJLTfw26eSJSAtE",
+          "mode": "list",
+          "cachedResultName": "T-Shirt - respuestas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aVAzyc1Uyk-sD5n-6bMiegIBkWTluJLTfw26eSJSAtE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 385357794,
+          "mode": "list",
+          "cachedResultName": "Respuestas de formulario 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aVAzyc1Uyk-sD5n-6bMiegIBkWTluJLTfw26eSJSAtE/edit#gid=385357794"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        272
+      ],
+      "id": "15c297e9-1fda-40e6-9ec1-a7caa441abb3",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "YFqosrNxyLX77Ki8",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "Dirección de correo electrónico"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        336,
+        -112
+      ],
+      "id": "72d3993b-ad67-4604-893f-b05b0323322f",
+      "name": "Agrupar flujos"
+    },
+    {
+      "parameters": {
+        "content": "## Unir Ramas\nEnviar correo electronico",
+        "height": 256,
+        "width": 432
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        304,
+        -192
+      ],
+      "typeVersion": 1,
+      "id": "60636452-51ac-455c-a87c-afaa1652a384",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        80,
+        272
+      ],
+      "id": "fd8f22a6-f0b1-4176-8a09-1f4709af32e5",
+      "name": "Barrer cada solicitud nueva"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "name": "Fin del ciclo",
+      "typeVersion": 1,
+      "position": [
+        1488,
+        272
+      ],
+      "id": "5edb6fc3-05af-40ce-9323-e6735457c287",
+      "placeholder": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM inventory WHERE size = '{{ $json['Talla de la camiseta'].substring(0, 3).replaceAll('--','') }}'",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        368,
+        288
+      ],
+      "id": "3192d9b2-e089-4324-a4cf-7274ce763bf1",
+      "name": "Obtener inventario por talla",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "1vsqW1gCZhpEoThH",
+          "name": "Postgres - NeonTech - n8n DevTalles"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8cce0bb3-5357-4eba-b2e7-25011e44996c",
+              "leftValue": "={{ $json.in_stock }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c25d5422-068b-4447-8de9-3e125622c798",
+              "leftValue": "={{ $json.in_stock }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        576,
+        288
+      ],
+      "id": "7be61d4e-3b22-4a2d-a1b6-c2df41369b98",
+      "name": "¿Hay existencias?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c6238a0c-7598-48bc-a435-e073a027d814",
+              "name": "in_stock",
+              "value": "={{ $if($json.in_stock - 1 > 0, $json.in_stock -1, 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "daea0437-1cd7-4b58-a8a3-6216bb0eca4b",
+              "name": "size",
+              "value": "={{ $json.size }}",
+              "type": "string"
+            },
+            {
+              "id": "7369b65b-951b-4f16-bb42-9f6a9f04f785",
+              "name": "product_name",
+              "value": "={{ $json.product_name }}",
+              "type": "string"
+            },
+            {
+              "id": "22bed313-9ee9-46b5-82d6-3ad46378845a",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        832,
+        272
+      ],
+      "id": "e7a70515-1cc9-4b84-9478-be1041567e0b",
+      "name": "Restar inventario"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "inventory",
+          "mode": "list",
+          "cachedResultName": "inventory"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "in_stock": "={{ $json.in_stock }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "product_name",
+              "displayName": "product_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "size",
+              "displayName": "size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "in_stock",
+              "displayName": "in_stock",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1040,
+        272
+      ],
+      "id": "d87c70ce-dd43-4f7d-bd78-9c83c9622201",
+      "name": "Actualizar inventario",
+      "credentials": {
+        "postgres": {
+          "id": "1vsqW1gCZhpEoThH",
+          "name": "Postgres - NeonTech - n8n DevTalles"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Inventario\nVerificar existencias",
+        "height": 336,
+        "width": 416,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        304,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "9292534b-675b-4970-82b1-b22ac805425b",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Inventario\nReducir inventario",
+        "height": 336,
+        "width": 416,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        768,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "f6204c62-d8c3-4129-8083-c114c191a9bf",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1aVAzyc1Uyk-sD5n-6bMiegIBkWTluJLTfw26eSJSAtE",
+          "mode": "list",
+          "cachedResultName": "T-Shirt - respuestas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aVAzyc1Uyk-sD5n-6bMiegIBkWTluJLTfw26eSJSAtE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 385357794,
+          "mode": "list",
+          "cachedResultName": "Respuestas de formulario 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aVAzyc1Uyk-sD5n-6bMiegIBkWTluJLTfw26eSJSAtE/edit#gid=385357794"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha de verificación": "={{ $now.format('yyyy-MM-dd HH:MM') }}",
+            "Verificado": "={{ true }}",
+            "Dirección de correo electrónico": "={{ $('Filtrar registros sin correo electronico').item.json['Dirección de correo electrónico'] }}"
+          },
+          "matchingColumns": [
+            "Dirección de correo electrónico"
+          ],
+          "schema": [
+            {
+              "id": "Marca temporal",
+              "displayName": "Marca temporal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Talla de la camiseta",
+              "displayName": "Talla de la camiseta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Comentarios adicionales",
+              "displayName": "Comentarios adicionales",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Dirección de correo electrónico",
+              "displayName": "Dirección de correo electrónico",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Verificado",
+              "displayName": "Verificado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Fecha de verificación",
+              "displayName": "Fecha de verificación",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1248,
+        272
+      ],
+      "id": "3ccd7e00-b4f9-4911-bdde-215b27c36561",
+      "name": "Actualizar respuestas",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "bB5aqwew1UGfpMsN",
+          "name": "Google Sheets - santosvieri9@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1aVAzyc1Uyk-sD5n-6bMiegIBkWTluJLTfw26eSJSAtE",
+          "mode": "list",
+          "cachedResultName": "T-Shirt - respuestas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aVAzyc1Uyk-sD5n-6bMiegIBkWTluJLTfw26eSJSAtE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 385357794,
+          "mode": "list",
+          "cachedResultName": "Respuestas de formulario 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aVAzyc1Uyk-sD5n-6bMiegIBkWTluJLTfw26eSJSAtE/edit#gid=385357794"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha de verificación": "={{ $now.format('yyyy-MM-dd HH:MM') }}",
+            "Verificado": "={{ false }}",
+            "Dirección de correo electrónico": "={{ $('Barrer cada solicitud nueva').item.json['Dirección de correo electrónico'] }}"
+          },
+          "matchingColumns": [
+            "Dirección de correo electrónico"
+          ],
+          "schema": [
+            {
+              "id": "Marca temporal",
+              "displayName": "Marca temporal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Talla de la camiseta",
+              "displayName": "Talla de la camiseta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Comentarios adicionales",
+              "displayName": "Comentarios adicionales",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Dirección de correo electrónico",
+              "displayName": "Dirección de correo electrónico",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Verificado",
+              "displayName": "Verificado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Fecha de verificación",
+              "displayName": "Fecha de verificación",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        608,
+        576
+      ],
+      "id": "bdd5671d-2555-4784-9af9-80c665a53d61",
+      "name": "Actualizar respuestas sin inventario",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "bB5aqwew1UGfpMsN",
+          "name": "Google Sheets - santosvieri9@gmail.com"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Filtrar registros sin correo electronico": {
+      "main": [
+        [
+          {
+            "node": "Barrer cada solicitud nueva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Filtrar registros sin correo electronico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agrupar flujos": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Barrer cada solicitud nueva": {
+      "main": [
+        [
+          {
+            "node": "Agrupar flujos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Obtener inventario por talla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fin del ciclo": {
+      "main": [
+        [
+          {
+            "node": "Barrer cada solicitud nueva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener inventario por talla": {
+      "main": [
+        [
+          {
+            "node": "¿Hay existencias?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay existencias?": {
+      "main": [
+        [
+          {
+            "node": "Restar inventario",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Actualizar respuestas sin inventario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restar inventario": {
+      "main": [
+        [
+          {
+            "node": "Actualizar inventario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar inventario": {
+      "main": [
+        [
+          {
+            "node": "Actualizar respuestas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar respuestas": {
+      "main": [
+        [
+          {
+            "node": "Fin del ciclo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar respuestas sin inventario": {
+      "main": [
+        [
+          {
+            "node": "Barrer cada solicitud nueva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "aff055fa-919a-459e-829a-1cf9539242ba",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ad0aae8c7b36b640e2c18daa64cd7d8d6b5343689f3820b847ea6d9d667b95b4"
+  },
+  "id": "60U0Ihu7hPMfZtfx",
+  "tags": [
+    {
+      "name": "postgreSQL",
+      "id": "gBlwRY8l9k5cJtqe",
+      "updatedAt": "2026-04-07T19:41:32.376Z",
+      "createdAt": "2026-04-07T19:41:32.376Z"
+    }
+  ]
+}
